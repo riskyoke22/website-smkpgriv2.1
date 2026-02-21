@@ -173,8 +173,8 @@ http://localhost:3000
 ### Login Admin
 
 - **URL**: http://localhost:3000/admin
-- **Username**: admin
-- **Password**: admin123
+- **Username**: `admin` atau `cleo`
+- **Password**: `admin123` atau `cleo123`
 
 ## Struktur Folder
 

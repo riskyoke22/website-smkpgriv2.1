@@ -21,6 +21,21 @@ async function main() {
 
   console.log('Created admin user:', admin.username)
 
+  // Create user cleo
+  const hashedPasswordCleo = await bcrypt.hash('cleo123', 10)
+
+  const cleo = await prisma.user.upsert({
+    where: { username: 'cleo' },
+    update: {},
+    create: {
+      username: 'cleo',
+      password: hashedPasswordCleo,
+      role: 'admin',
+    },
+  })
+
+  console.log('Created admin user:', cleo.username)
+
   // Create sample berita
   const berita1 = await prisma.berita.upsert({
     where: { id: 'sample-berita-1' },
