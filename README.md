@@ -1,6 +1,6 @@
-# Website Profil Sekolah SMK Bimari
+# Website Sekolah SMK PGRI Wonoasri v2.1
 
-Website profil sekolah modern yang dibangun dengan Next.js 16, TypeScript, Tailwind CSS, dan Prisma ORM.
+Website profil sekolah modern yang dibangun dengan Next.js 16, TypeScript, Tailwind CSS, Prisma ORM, dan MySQL database.
 
 ## Fitur Utama
 
@@ -21,11 +21,13 @@ Website profil sekolah modern yang dibangun dengan Next.js 16, TypeScript, Tailw
 
 ### Backend (Admin Panel)
 - ✅ Login & Logout menggunakan session
-- ✅ Password menggunakan password_hash() dan password_verify()
-- ✅ Dashboard admin modern
+- ✅ Password menggunakan bcrypt hashing
+- ✅ Dashboard admin modern dengan analytics
+- ✅ **Analytics Dashboard** (Visitor tracking, User activity, Click analytics)
 - ✅ CRUD Berita (judul, isi, upload gambar, tanggal otomatis)
 - ✅ CRUD Galeri (judul, upload gambar, hapus)
-- ✅ Validasi upload file (maks 2MB, format jpg/png/webp)
+- ✅ **CRUD Dokumen Kegiatan** (juklak, juknis, PDF upload)
+- ✅ Validasi upload file (maks 2MB untuk gambar, 5MB untuk PDF)
 - ✅ Proteksi halaman admin
 
 ## Teknologi
@@ -34,19 +36,21 @@ Website profil sekolah modern yang dibangun dengan Next.js 16, TypeScript, Tailw
 - **Language**: TypeScript 5
 - **Styling**: Tailwind CSS 4
 - **UI Components**: shadcn/ui
-- **Database**: SQLite dengan Prisma ORM
+- **Database**: MySQL 8.0+ dengan Prisma ORM
 - **Authentication**: Session-based dengan bcryptjs
 - **Icons**: Lucide React
+- **Runtime**: Bun
 
 ## Struktur Database
 
 ### users
 - id (String, primary key)
 - username (String, unique)
-- password (String, hashed)
+- password (String, hashed with bcrypt)
 - role (String, default: "admin")
 - created_at (DateTime)
 - updated_at (DateTime)
+- Relasi dengan UserLog
 
 ### berita
 - id (String, primary key)
@@ -63,19 +67,77 @@ Website profil sekolah modern yang dibangun dengan Next.js 16, TypeScript, Tailw
 - created_at (DateTime)
 - updated_at (DateTime)
 
+### program_content
+- Data 6 program keahlian (DKV, TKJ, KC, BDP, AK, MPLB)
+- Termasuk visi, misi, kompetensi, dll
+
+### dokumen_kegiatan
+- id (String, primary key)
+- judul_kegiatan (String)
+- deskripsi (String)
+- file_juklak (String, optional - PDF)
+- file_juknis (String, optional - PDF)
+- status (Boolean, default: false)
+- created_at (DateTime)
+- updated_at (DateTime)
+
+### visitor_log
+- id (String, primary key)
+- ip (String, optional)
+- user_agent (String, optional)
+- visited_at (DateTime)
+
+### user_log
+- id (String, primary key)
+- user_id (String, foreign key ke User)
+- action (String)
+- details (String, optional)
+- created_at (DateTime)
+- Relasi dengan User
+
+### click_analytics
+- id (String, primary key)
+- user_id (String, optional)
+- content_type (String)
+- content_name (String)
+- content_id (String, optional)
+- clicked_at (DateTime)
+
+### setting
+- id (String, primary key)
+- key (String, unique)
+- value (String)
+- created_at (DateTime)
+- updated_at (DateTime)
+
 ## Instalasi & Menjalankan
 
 ### Prerequisites
 - Node.js 18+ 
 - Bun (recommended) atau npm
 - Git
+- MySQL 8.0+ atau MariaDB 10.3+
+
+### Setup Database MySQL
+
+Lihat panduan lengkap di [MYSQL_SETUP.md](./MYSQL_SETUP.md)
+
+Ringkasan:
+1. Install MySQL/MariaDB
+2. Buat database: `smkpgriv2` dengan charset utf8mb4
+3. Update `.env` dengan connection string MySQL
+
+Contoh `.env`:
+```env
+DATABASE_URL="mysql://root:YOUR_PASSWORD@localhost:3306/smkpgriv2?schema=public"
+```
 
 ### Langkah-langkah
 
 1. **Clone repository**
 ```bash
-git clone <repository-url>
-cd my-project
+git clone https://github.com/riskyoke22/website-smkpgriv2.1.git
+cd website-smkpgriv2.1
 ```
 
 2. **Install dependencies**
@@ -85,16 +147,17 @@ bun install
 
 3. **Setup environment**
 ```bash
-# File .env sudah tersedia dengan konfigurasi default
+# Update .env dengan kredensial MySQL Anda
+cp .env.example .env
 ```
 
 4. **Setup database**
 ```bash
-# Push schema ke database
+# Push schema ke database MySQL
 bun run db:push
 
 # Seed database dengan admin user dan sample data
-bunx tsx prisma/seed.ts
+bun run seed
 ```
 
 5. **Jalankan development server**
@@ -118,31 +181,41 @@ http://localhost:3000
 ```
 /
 ├── prisma/
-│   ├── schema.prisma       # Schema database
-│   └── seed.ts             # Seed script
+│   ├── schema.prisma       # Schema database MySQL
+│   ├── seed.ts             # Seed script
+│   └── seed-programs.ts    # Program content seed
+│   └── seed-settings.ts    # Settings seed
 ├── public/
-│   └── uploads/            # Folder upload gambar
+│   └── uploads/            # Folder upload file
 │       ├── berita/
-│       └── galeri/
+│       ├── galeri/
+│       └── dokumen/         # Upload dokumen kegiatan (PDF)
+├── scripts/
+│   └── setup-mysql.sh      # MySQL setup script
 ├── src/
 │   ├── app/
 │   │   ├── admin/          # Halaman admin
 │   │   │   ├── dashboard/
+│   │   │   ├── analytics/    # Analytics dashboard
 │   │   │   ├── berita/
-│   │   │   └── galeri/
+│   │   │   ├── galeri/
+│   │   │   └── dokumen-kegiatan/  # Manajemen dokumen
 │   │   ├── api/            # API Routes
 │   │   │   ├── auth/       # Authentication
 │   │   │   ├── berita/     # Berita CRUD
 │   │   │   ├── galeri/     # Galeri CRUD
-│   │   │   └── upload/     # File upload
+│   │   │   ├── dokumen-kegiatan/  # Dokumen CRUD
+│   │   │   ├── visitor/    # Visitor tracking
+│   │   │   ├── user-logs/  # User activity logs
+│   │   │   ├── track-click/ # Click analytics
+│   │   │   └── upload/     # File upload (images & PDF)
 │   │   └── page.tsx        # Landing page
 │   ├── components/
 │   │   └── ui/             # shadcn/ui components
 │   └── lib/
 │       └── db.ts           # Prisma client
-├── db/
-│   └── custom.db           # SQLite database
-└── package.json
+├── package.json
+└── MYSQL_SETUP.md          # MySQL setup guide
 ```
 
 ## API Routes
@@ -164,8 +237,25 @@ http://localhost:3000
 - `POST /api/galeri` - Create new galeri item
 - `DELETE /api/galeri/[id]` - Delete galeri item
 
+### Dokumen Kegiatan
+- `GET /api/dokumen-kegiatan` - Get all dokumen kegiatan
+- `GET /api/dokumen-kegiatan?active=true` - Get active dokumen kegiatan
+- `POST /api/dokumen-kegiatan` - Create new dokumen kegiatan
+- `GET /api/dokumen-kegiatan/[id]` - Get single dokumen kegiatan
+- `PUT /api/dokumen-kegiatan/[id]` - Update dokumen kegiatan
+- `DELETE /api/dokumen-kegiatan/[id]` - Delete dokumen kegiatan
+
+### Analytics & Tracking
+- `POST /api/visitor` - Log visitor visit
+- `GET /api/visitor` - Get visitor statistics
+- `GET /api/user-logs/stats` - Get user activity statistics (admin only)
+- `POST /api/track-click` - Track click events
+- `GET /api/track-click` - Get click analytics (admin only)
+
 ### Upload
-- `POST /api/upload` - Upload image file
+- `POST /api/upload` - Upload image or PDF file
+  - Images: JPG, PNG, WEBP (max 2MB)
+  - PDF: max 5MB for documents
 
 ## Deployment
 
@@ -200,10 +290,11 @@ This project is licensed under the MIT License.
 
 ## Kontak
 
-- **Email**: info@smkbimari.sch.id
-- **Phone**: (0351) 123-4567
-- **Address**: Jl. Pendidikan No. 123, Wonoasri, Madiun
+- **Nama**: SMK PGRI Wonoasri
+- **Address**: Wonoasri, Madiun, Jawa Timur
+- **Repository**: https://github.com/riskyoke22/website-smkpgriv2.1
 
 ---
 
-Dibuat dengan ❤️ untuk SMK Bimari
+Dibuat dengan ❤️ untuk SMK PGRI Wonoasri
+Version 2.1 - MySQL Database
