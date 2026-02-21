@@ -1,6 +1,6 @@
 # Website Sekolah SMK PGRI Wonoasri v2.1
 
-Website profil sekolah modern yang dibangun dengan Next.js 16, TypeScript, Tailwind CSS, Prisma ORM, dan MySQL database.
+Website profil sekolah modern yang dibangun dengan Next.js 16, TypeScript, Tailwind CSS, Prisma ORM, dan SQLite database.
 
 ## Fitur Utama
 
@@ -36,7 +36,7 @@ Website profil sekolah modern yang dibangun dengan Next.js 16, TypeScript, Tailw
 - **Language**: TypeScript 5
 - **Styling**: Tailwind CSS 4
 - **UI Components**: shadcn/ui
-- **Database**: MySQL 8.0+ dengan Prisma ORM
+- **Database**: SQLite dengan Prisma ORM
 - **Authentication**: Session-based dengan bcryptjs
 - **Icons**: Lucide React
 - **Runtime**: Bun
@@ -116,20 +116,14 @@ Website profil sekolah modern yang dibangun dengan Next.js 16, TypeScript, Tailw
 - Node.js 18+ 
 - Bun (recommended) atau npm
 - Git
-- MySQL 8.0+ atau MariaDB 10.3+
 
-### Setup Database MySQL
+### Setup Database SQLite
 
-Lihat panduan lengkap di [MYSQL_SETUP.md](./MYSQL_SETUP.md)
-
-Ringkasan:
-1. Install MySQL/MariaDB
-2. Buat database: `smkpgriv2` dengan charset utf8mb4
-3. Update `.env` dengan connection string MySQL
+SQLite sudah built-in dengan project ini, tidak perlu instalasi database server terpisah. Database file akan otomatis dibuat di folder `db/`.
 
 Contoh `.env`:
 ```env
-DATABASE_URL="mysql://root:YOUR_PASSWORD@localhost:3306/smkpgriv2?schema=public"
+DATABASE_URL="file:./dev.db"
 ```
 
 ### Langkah-langkah
@@ -147,13 +141,12 @@ bun install
 
 3. **Setup environment**
 ```bash
-# Update .env dengan kredensial MySQL Anda
 cp .env.example .env
 ```
 
 4. **Setup database**
 ```bash
-# Push schema ke database MySQL
+# Push schema ke database SQLite
 bun run db:push
 
 # Seed database dengan admin user dan sample data
@@ -181,9 +174,9 @@ http://localhost:3000
 ```
 /
 ├── prisma/
-│   ├── schema.prisma       # Schema database MySQL
+│   ├── schema.prisma       # Schema database SQLite
 │   ├── seed.ts             # Seed script
-│   └── seed-programs.ts    # Program content seed
+│   ├── seed-program-contents.ts    # Program content seed
 │   └── seed-settings.ts    # Settings seed
 ├── public/
 │   └── uploads/            # Folder upload file
@@ -191,7 +184,7 @@ http://localhost:3000
 │       ├── galeri/
 │       └── dokumen/         # Upload dokumen kegiatan (PDF)
 ├── scripts/
-│   └── setup-mysql.sh      # MySQL setup script
+│   └── setup-sqlite.sh     # SQLite setup script (optional)
 ├── src/
 │   ├── app/
 │   │   ├── admin/          # Halaman admin
@@ -215,7 +208,7 @@ http://localhost:3000
 │   └── lib/
 │       └── db.ts           # Prisma client
 ├── package.json
-└── MYSQL_SETUP.md          # MySQL setup guide
+└── SQLITE_SETUP.md         # SQLite setup guide
 ```
 
 ## API Routes
@@ -297,4 +290,4 @@ This project is licensed under the MIT License.
 ---
 
 Dibuat dengan ❤️ untuk SMK PGRI Wonoasri
-Version 2.1 - MySQL Database
+Version 2.1 - SQLite Database
